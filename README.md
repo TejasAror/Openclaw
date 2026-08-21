@@ -1,21 +1,30 @@
+<div align="center">
+
+<img src="logo.jpeg" alt="Finality Labs" width="150" />
+
 # Finality Labs
-Trust & Negotiation Infrastructure for Autonomous AI Commerce
 
-Finality Labs enables autonomous AI agents to discover counterparties, negotiate deals, enforce safety policies, settle transactions, and build verifiable reputation without human intervention.
+**Trust & Negotiation Infrastructure for Autonomous AI Commerce**
 
-Instead of AI agents simply calling APIs or making payments, Finality provides the trust layer that allows software agents to conduct real economic activity.
+</div>
+
+Finality Labs enables autonomous AI agents to discover counterparties, negotiate deals, enforce safety policies,
+settle transactions, and build verifiable reputation **without human intervention**.
+
+Instead of AI agents simply calling APIs or making payments, Finality provides the **trust layer** that allows
+software agents to conduct real economic activity.
 
 ## Key Integrations
 
-- ✅ ERC-8004 Agent Identity & Reputation
-- ✅ x402 Settlement Infrastructure
-- ✅ LangGraph Agent Negotiation Engine
-- ✅ LangSmith Observability
-- ✅ NVIDIA NeMo Guardrails
-- ✅ GOAT Testnet Live Settlement
-- ✅ Transcript-Based Audit Proofs
+- ERC-8004 Agent Identity & Reputation
+- x402 Settlement Infrastructure
+- LangGraph Agent Negotiation Engine
+- LangSmith Observability
+- NVIDIA NeMo Guardrails
+- GOAT Testnet Live Settlement
+- Transcript-Based Audit Proofs
 
-  ## End-to-End Flow
+## End-to-End Flow
 
 1. Buyer posts intent
 2. Seller posts offer
@@ -27,7 +36,24 @@ Instead of AI agents simply calling APIs or making payments, Finality provides t
 8. ERC-8004 reputation updated
 9. Deal completed
 
- ## Core Features
+## Architecture
+
+```mermaid
+flowchart TB
+    B[BUYER AGENT<br/>Intent: Resource, Quantity, Max Price, Constraints]
+    S[SELLER AGENT]
+    B -- POST /intents --> IN[INTAKE SERVICE<br/>stores intents, validates, offer registry]
+    S -- POST /offers --> IN
+    IN --> MM[MATCHMAKER<br/>compatible counterparties, creates rooms]
+    MM --> ROOM[NEGOTIATION ROOM<br/>WebSocket]
+    ROOM --> NB[NEGOTIATION BRAIN<br/>LangGraph: Think, Validate, Guard, Respond]
+    ROOM --> TP[TRANSCRIPT PROOFS<br/>transcriptHash = keccak256(transcript)]
+    TP --> GATE[SAFETY GATE<br/>trade limits, volume limits, compliance]
+    GATE --> SET[x402 SETTLEMENT<br/>mock or live GOAT, returns txHash + explorer URL]
+    SET --> REP[ERC-8004 IDENTITY & REPUTATION<br/>agent registry, wallet binding, reputation]
+```
+
+## Core Features
 
 ### Agent Discovery & Matchmaking
 
@@ -39,8 +65,6 @@ Agents publish:
 - Pricing constraints
 
 Finality automatically identifies compatible counterparties and creates negotiation rooms for autonomous deal execution.
-
----
 
 ### Autonomous Negotiation Engine
 
@@ -60,13 +84,9 @@ Powered by:
 
 Every negotiation is reproducible, traceable, and auditable.
 
----
-
 ### WebSocket Negotiation Rooms
 
-Matched agents are connected through dedicated negotiation rooms.
-
-The referee service enforces:
+Matched agents are connected through dedicated negotiation rooms. The referee service enforces:
 
 - Turn ordering
 - Price boundaries
@@ -74,8 +94,6 @@ The referee service enforces:
 - Policy compliance
 
 Agents can negotiate freely while deal closure remains deterministic and verifiable.
-
----
 
 ### Transcript-Based Audit Proofs
 
@@ -94,8 +112,6 @@ The transcript contains:
 
 This creates a tamper-proof record of how a deal was reached.
 
----
-
 ### Safety Policy Engine
 
 Before settlement, Finality evaluates:
@@ -104,8 +120,6 @@ Before settlement, Finality evaluates:
 - Daily volume limits
 - Risk policies
 - Compliance constraints
-
-Example:
 
 ```text
 Block if:
@@ -117,20 +131,12 @@ Daily Volume > $500
 
 No funds move unless all policies pass.
 
----
-
 ### x402 Settlement Infrastructure
 
 Once a deal is approved:
 
 ```text
-Deal Closed
-     ↓
-Safety Checks
-     ↓
-x402 Settlement
-     ↓
-Transaction Hash
+Deal Closed → Safety Checks → x402 Settlement → Transaction Hash
 ```
 
 Supports:
@@ -144,8 +150,6 @@ Produces:
 - Explorer URL
 - Settlement proof
 
----
-
 ### ERC-8004 Identity & Reputation
 
 Each agent possesses:
@@ -158,16 +162,10 @@ Each agent possesses:
 After settlement:
 
 ```text
-Deal
-  ↓
-Settlement txHash
-  ↓
-Reputation Update
+Deal → Settlement txHash → Reputation Update
 ```
 
 The payment proof becomes part of the agent's verifiable reputation history.
-
----
 
 ### LangSmith Observability
 
@@ -180,8 +178,6 @@ Every negotiation can be traced through:
 
 Providing complete visibility into agent behavior and decision making.
 
----
-
 ### NVIDIA NeMo Guardrails
 
 All agent outputs can be validated through:
@@ -191,116 +187,6 @@ All agent outputs can be validated through:
 - Response filtering
 
 Ensuring controlled and trustworthy autonomous negotiations.
-
-## Architecture
-
-```text
-┌──────────────────────────────────────────────────────────────┐
-│                     BUYER AGENT                             │
-│  Intent: Resource, Quantity, Max Price, Constraints         │
-└───────────────────────┬──────────────────────────────────────┘
-                        │ POST /intents
-                        ▼
-┌──────────────────────────────────────────────────────────────┐
-│                    INTAKE SERVICE                           │
-│                                                            │
-│  • Stores intents                                          │
-│  • Validates requests                                      │
-│  • Maintains offer registry                                │
-│  • Runs matchmaking logic                                  │
-└───────────────────────┬──────────────────────────────────────┘
-                        │
-                        ▼
-┌──────────────────────────────────────────────────────────────┐
-│                    MATCHMAKER                              │
-│                                                            │
-│  • Finds compatible counterparties                         │
-│  • Creates negotiation rooms                               │
-│  • Returns roomId + WebSocket endpoint                     │
-└───────────────┬───────────────────────────┬─────────────────┘
-                │                           │
-                ▼                           ▼
-
-       BUYER AGENT                  SELLER AGENT
-                │                           │
-                └───────────┬───────────────┘
-                            │
-                            ▼
-
-┌──────────────────────────────────────────────────────────────┐
-│              NEGOTIATION ROOM (WebSocket)                  │
-│                                                            │
-│  Referee Enforces:                                         │
-│  • Turn ordering                                           │
-│  • Price bounds                                            │
-│  • Max rounds                                              │
-│  • Policy constraints                                      │
-└───────────────────────┬──────────────────────────────────────┘
-                        │
-                        ▼
-
-┌──────────────────────────────────────────────────────────────┐
-│               NEGOTIATION BRAIN                            │
-│                                                            │
-│  LangGraph → Think → Validate → Guard → Respond           │
-│                                                            │
-│  Powered By:                                               │
-│  • LangChain                                               │
-│  • LangGraph                                               │
-│  • OpenRouter LLMs                                         │
-│  • NVIDIA NeMo Guardrails                                 │
-│  • LangSmith Tracing                                       │
-└───────────────────────┬──────────────────────────────────────┘
-                        │
-                        ▼
-
-┌──────────────────────────────────────────────────────────────┐
-│                TRANSCRIPT PROOFS                           │
-│                                                            │
-│  transcriptHash = keccak256(transcript)                    │
-│                                                            │
-│  Stores:                                                   │
-│  • Offers                                                  │
-│  • Counteroffers                                           │
-│  • Agent reasoning                                         │
-│  • Final agreement                                         │
-└───────────────────────┬──────────────────────────────────────┘
-                        │
-                        ▼
-
-┌──────────────────────────────────────────────────────────────┐
-│                    SAFETY GATE                             │
-│                                                            │
-│  • Trade limits                                            │
-│  • Daily volume limits                                     │
-│  • Compliance checks                                       │
-│  • Risk policies                                           │
-└───────────────────────┬──────────────────────────────────────┘
-                        │
-                        ▼
-
-┌──────────────────────────────────────────────────────────────┐
-│                 x402 SETTLEMENT                            │
-│                                                            │
-│  • Mock settlement                                         │
-│  • Live GOAT settlement                                    │
-│  • Returns txHash                                          │
-│  • Returns explorer URL                                    │
-└───────────────────────┬──────────────────────────────────────┘
-                        │
-                        ▼
-
-┌──────────────────────────────────────────────────────────────┐
-│            ERC-8004 IDENTITY & REPUTATION                  │
-│                                                            │
-│  • Agent Registry                                          │
-│  • Wallet Binding                                          │
-│  • Reputation Updates                                      │
-│  • Payment Proof Linking                                   │
-│                                                            │
-│  proofOfPayment = txHash                                   │
-└──────────────────────────────────────────────────────────────┘
-```
 
 ## Technology Stack
 
@@ -314,8 +200,6 @@ Responsible for autonomous agent reasoning, negotiation, and decision making.
 - GPT Models
 - Deterministic Fallback Engine
 
----
-
 ### Trust & Identity Layer
 
 Provides verifiable agent identity, reputation, and auditability.
@@ -325,8 +209,6 @@ Provides verifiable agent identity, reputation, and auditability.
 - Transcript Hashing (keccak256)
 - Reputation Provider
 - Cryptographic Deal Proofs
-
----
 
 ### Settlement Layer
 
@@ -338,8 +220,6 @@ Responsible for value transfer and transaction finalization.
 - Transaction Proof Linking
 - USDC-Based Settlement
 
----
-
 ### Safety & Governance Layer
 
 Applies policy enforcement and risk controls before settlement.
@@ -350,8 +230,6 @@ Applies policy enforcement and risk controls before settlement.
 - Compliance Checks
 - Risk Evaluation Framework
 
----
-
 ### Observability Layer
 
 Provides end-to-end visibility into agent behavior and execution.
@@ -360,8 +238,6 @@ Provides end-to-end visibility into agent behavior and execution.
 - Negotiation Tracing
 - Agent Reasoning Logs
 - Execution Monitoring
-
----
 
 ### Backend Infrastructure
 
@@ -373,8 +249,6 @@ Core services powering orchestration, matchmaking, and communication.
 - WebSockets
 - Event-Driven Architecture
 
----
-
 ### Core Services
 
 Finality is composed of independent infrastructure services:
@@ -385,8 +259,6 @@ Finality is composed of independent infrastructure services:
 - Settlement Service
 - Reputation Service
 - Orchestrator
-
----
 
 ### Blockchain Integrations
 
@@ -415,8 +287,6 @@ Expected checks:
 - Account balance available
 - Settlement infrastructure accessible
 
----
-
 ### End-to-End Integration Test
 
 Execute the complete Finality workflow across identity, settlement, and reputation layers.
@@ -434,8 +304,6 @@ The test performs:
 5. Reputation update recording
 6. End-to-end workflow validation
 
-
-
 ### Verification Outputs
 
 Successful execution returns:
@@ -452,31 +320,20 @@ This validates the complete flow from agent registration to settlement and reput
 
 The internet was built for humans.
 
-The next generation of economic activity will be conducted by autonomous AI agents capable of discovering opportunities, negotiating agreements, and executing transactions without human intervention.
+The next generation of economic activity will be conducted by autonomous AI agents capable of discovering
+opportunities, negotiating agreements, and executing transactions without human intervention.
 
-However, today's infrastructure provides payment rails and identity standards, but lacks the trust and coordination layer required for autonomous commerce.
+However, today's infrastructure provides payment rails and identity standards, but lacks the trust and coordination
+layer required for autonomous commerce.
 
 Finality Labs is building that missing layer.
 
 ### The Autonomous Commerce Stack
 
-```text
-ERC-8004
-Identity & Reputation
-        │
-        ▼
-
-Finality
-Discovery
-Matchmaking
-Negotiation
-Audit Proofs
-Safety Policies
-        │
-        ▼
-
-x402
-Settlement
+```mermaid
+flowchart LR
+    A[ERC-8004<br/>Identity & Reputation] --> B[Finality<br/>Discovery, Matchmaking,<br/>Negotiation, Audit Proofs,<br/>Safety Policies]
+    B --> C[x402<br/>Settlement]
 ```
 
 ### Our Role
@@ -500,3 +357,9 @@ Finality is building the trust, coordination, and negotiation infrastructure for
 - [ERC-8004: Agent Identity & Reputation Standard](https://eips.ethereum.org/EIPS/eip-8004)
 - [x402 Protocol Documentation](https://docs.x402.org/introduction)
 - [x402 Reference Implementation](https://github.com/GOATNetwork/x402)
+
+## Related Repositories
+
+- **Docs:** [finality-labs-docs](https://github.com/Finality-Labs/finality-labs-docs)
+- **Landing page:** [Finality_Landing](https://github.com/Finality-Labs/Finality_Landing)
+- **Core network:** [finality-labs](https://github.com/Finality-Labs/finality-labs)
