@@ -361,5 +361,4 @@ Finality is building the trust, coordination, and negotiation infrastructure for
 ## Related Repositories
 
 - **Docs:** [finality-labs-docs](https://github.com/Finality-Labs/finality-labs-docs)
-- **Landing page:** [Finality_Landing](https://github.com/Finality-Labs/Finality_Landing)
 - **Core network:** [finality-labs](https://github.com/Finality-Labs/finality-labs)
